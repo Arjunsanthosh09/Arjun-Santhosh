@@ -61,6 +61,10 @@
   ]
 }
 </script>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#111111">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="stylesheet" href="/pwa.css">
 </head>
 
 <body class="editorial-noir">
@@ -120,6 +124,7 @@
                 <span class="label-text">BASED IN KOTTAYAM, IND</span>
             </div>
 
+            <button id="pwa-install" type="button" hidden>INSTALL APP</button>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark/Light Mode">
                 <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
@@ -1332,6 +1337,7 @@
     </div>
 
     <script src="script.js"></script>
+    <script src="/pwa.js" defer></script>
 </body>
 
 </html>
