@@ -1,5 +1,68 @@
 document.addEventListener('DOMContentLoaded', () => {
 
+    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const themeToggleBtn = document.getElementById('theme-toggle');
+
+    // Safely check local storage, which can crash on file:/// protocols
+    let currentTheme = 'dark';
+    try {
+        currentTheme = localStorage.getItem('editorial-theme') || 'dark';
+    } catch (err) {
+        console.warn("Local storage disabled or unavailable. Defaulting to dark theme.");
+    }
+
+    if (currentTheme === 'light') {
+        document.body.classList.add('light-mode');
+    }
+
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', (event) => {
+
+            const performToggle = () => {
+                document.body.classList.toggle('light-mode');
+                document.querySelector('meta[name="theme-color"]')?.setAttribute('content', document.body.classList.contains('light-mode') ? '#f4f4f4' : '#111111');
+                try {
+                    if (document.body.classList.contains('light-mode')) {
+                        localStorage.setItem('editorial-theme', 'light');
+                    } else {
+                        localStorage.setItem('editorial-theme', 'dark');
+                    }
+                } catch (err) {
+                    console.warn("Could not save theme preference.");
+                }
+            };
+
+            // Modern View Transitions API (The bespoke "Geometric Spatial Wipe")
+            if (!isTouchDevice && typeof document.startViewTransition === "function") {
+                const x = event.clientX;
+                const y = event.clientY;
+                // Calculate max distance to corner so circle fully covers screen
+                const maxRadius = Math.hypot(
+                    Math.max(x, window.innerWidth - x),
+                    Math.max(y, window.innerHeight - y)
+                );
+
+                document.documentElement.style.setProperty('--vt-x', x + 'px');
+                document.documentElement.style.setProperty('--vt-y', y + 'px');
+                document.documentElement.style.setProperty('--vt-radius', maxRadius + 'px');
+
+                try {
+                    document.startViewTransition(() => performToggle());
+                } catch (error) {
+                    performToggle();
+                }
+            } else {
+                // Fallback for older browsers
+                document.body.classList.add('theme-transition');
+                performToggle();
+                setTimeout(() => {
+                    document.body.classList.remove('theme-transition');
+                }, 600);
+            }
+        });
+    }
+
+
     // =========================================================
     // 0. PREMIUM LOADER LOGIC
     // =========================================================
@@ -77,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================
     const scrollElements = document.querySelectorAll('[data-scroll]');
 
-    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
     if (isTouchDevice) document.body.classList.add('is-touch-device');
     const observerMargin = window.innerHeight > 800 ? '0px 0px -100px 0px' : '0px 0px -40px 0px';
 
@@ -452,64 +515,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================
     // 9. THEME TOGGLE
     // =========================================================
-    const themeToggleBtn = document.getElementById('theme-toggle');
-
-    // Safely check local storage, which can crash on file:/// protocols
-    let currentTheme = 'dark';
-    try {
-        currentTheme = localStorage.getItem('editorial-theme') || 'dark';
-    } catch (err) {
-        console.warn("Local storage disabled or unavailable. Defaulting to dark theme.");
-    }
-
-    if (currentTheme === 'light') {
-        document.body.classList.add('light-mode');
-    }
-
-    if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', (event) => {
-
-            const performToggle = () => {
-                document.body.classList.toggle('light-mode');
-                try {
-                    if (document.body.classList.contains('light-mode')) {
-                        localStorage.setItem('editorial-theme', 'light');
-                    } else {
-                        localStorage.setItem('editorial-theme', 'dark');
-                    }
-                } catch (err) {
-                    console.warn("Could not save theme preference.");
-                }
-            };
-
-            // Modern View Transitions API (The bespoke "Geometric Spatial Wipe")
-            if (document.startViewTransition) {
-                const x = event.clientX;
-                const y = event.clientY;
-                // Calculate max distance to corner so circle fully covers screen
-                const maxRadius = Math.hypot(
-                    Math.max(x, window.innerWidth - x),
-                    Math.max(y, window.innerHeight - y)
-                );
-
-                document.documentElement.style.setProperty('--vt-x', x + 'px');
-                document.documentElement.style.setProperty('--vt-y', y + 'px');
-                document.documentElement.style.setProperty('--vt-radius', maxRadius + 'px');
-
-                document.startViewTransition(() => {
-                    performToggle();
-                });
-            } else {
-                // Fallback for older browsers
-                document.body.classList.add('theme-transition');
-                performToggle();
-                setTimeout(() => {
-                    document.body.classList.remove('theme-transition');
-                }, 600);
-            }
-        });
-    }
-
     // =========================================================
     // 11. HACKER/DECRYPTION TEXT REVEAL ON SCROLL
     // =========================================================

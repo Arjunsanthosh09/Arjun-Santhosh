@@ -1,7 +1,7 @@
-const CACHE = 'arjun-portfolio-v1';
-const CORE = ['/', '/styles.css', '/script.js', '/pwa.css', '/pwa.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE = 'arjun-portfolio-v2';
+const CORE = ['/', '/styles.css', '/script.js?v=2', '/pwa.css?v=2', '/pwa.js?v=2', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('arjun-portfolio-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
